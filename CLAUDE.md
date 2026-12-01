@@ -22,7 +22,8 @@
   variable `BUNDLE_ID_PREFIX=com.capozza`. `scripts/normalize-p8.sh` repairs pasted keys.
 - Support email: `Nuke30app@outlook.com` (`src/utils/contact.ts`).
 - Privacy/support pages: `docs/privacy.html`, `docs/index.html`, served by GitHub Pages at
-  `https://ctjoey.github.io/Badge-/` (Pages source: this branch, `/docs`).
+  `https://ctjoey.github.io/Badge-/` (Pages source: this branch, `/ (root)`; root `index.html` and `privacy.html`
+  redirect to `docs/`; `.nojekyll` skips Jekyll). Pages was first enabled 2026-12-01.
 - Apple warning ITMS-90725 (build 52, 2026-11-21): from April 2027 uploads need the iOS 27 SDK (Xcode 27).
   `ios.yml` already picks the newest Xcode on the `macos-26` runner; if a build after March 2027 still shows
   Xcode 26 in "Select the newest Xcode", switch `runs-on` to a newer macOS runner image.

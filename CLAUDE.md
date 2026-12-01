@@ -29,6 +29,19 @@
   Xcode 26 in "Select the newest Xcode", switch `runs-on` to a newer macOS runner image.
 - Live on the App Store: https://apps.apple.com/us/app/nuke30-badge-reminder/id6834612799 (`APP_LINK` in `src/utils/share.ts`).
 
+## Android (Google Play) — in progress since 2026-12-01
+- Capacitor Android project in `android/` (package `com.capozza.nuke30`, portrait, black adaptive icon from
+  `npm run icons`). Workflow `.github/workflows/android.yml` builds a signed `.aab` artifact
+  (`nuke30-android-<run>`); versionCode = Android workflow run number, versionName = package.json version.
+- Upload-key secrets: `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD` (alias `upload`). The owner holds the
+  keystore file; if lost, request an upload-key reset in Play Console.
+- Play Console: personal developer account created 2026-12-01 (needs 12 testers × 14 days of closed testing
+  before production). First .aab must be uploaded by hand; automatic upload needs a service-account JSON later.
+- `PLAY_LINK` in `src/utils/share.ts` is empty; set it to
+  `https://play.google.com/store/apps/details?id=com.capozza.nuke30` once the listing is public.
+- Android-only wording uses `isAndroidApp()` (`src/utils/notifications.ts`); safe areas use
+  `max(env(...), var(--safe-area-inset-*))` because Capacitor's SystemBars sets CSS vars on Android.
+
 ## App structure
 - Tabs: **Status** (one card per picked plant: On Site / 30 Day Badge Reminder + date, days left,
   Remove from Status), **Outages** (My sites / All sites / Following, star to follow, pencil + Add / Update

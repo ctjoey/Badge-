@@ -47,3 +47,33 @@ console.log("wrote iOS splash images");
 const ico = await pngToIco(await Promise.all([16, 32, 48].map((s) => png(s).toBuffer())));
 await writeFile(out("public/favicon.ico"), ico);
 console.log("wrote public/favicon.ico");
+
+// Android (Capacitor) launcher icons: legacy + round icons per density, and an adaptive-icon
+// foreground (artwork inside the 66% safe zone of a 108dp canvas) on a black background.
+const ANDROID_RES = "android/app/src/main/res";
+for (const [dpi, scale] of [["mdpi", 1], ["hdpi", 1.5], ["xhdpi", 2], ["xxhdpi", 3], ["xxxhdpi", 4]]) {
+  const legacy = Math.round(48 * scale);
+  await png(legacy).toFile(out(`${ANDROID_RES}/mipmap-${dpi}/ic_launcher.png`));
+  const round = Buffer.from(`<svg width="${legacy}" height="${legacy}"><circle cx="${legacy / 2}" cy="${legacy / 2}" r="${legacy / 2}"/></svg>`);
+  await png(legacy).composite([{ input: round, blend: "dest-in" }]).toFile(out(`${ANDROID_RES}/mipmap-${dpi}/ic_launcher_round.png`));
+  const canvas = Math.round(108 * scale);
+  const art = await png(Math.round(72 * scale)).toBuffer();
+  await sharp({ create: { width: canvas, height: canvas, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([{ input: art, gravity: "center" }])
+    .png()
+    .toFile(out(`${ANDROID_RES}/mipmap-${dpi}/ic_launcher_foreground.png`));
+  // Splash (Android 12+ shows the launcher icon; older versions show this image).
+  for (const orient of ["port", "land"]) {
+    const [w, h] = orient === "port" ? [Math.round(320 * scale), Math.round(480 * scale)] : [Math.round(480 * scale), Math.round(320 * scale)];
+    const mark = await png(Math.round(Math.min(w, h) * 0.5)).toBuffer();
+    await sharp({ create: { width: w, height: h, channels: 3, background: "#000000" } })
+      .composite([{ input: mark, gravity: "center" }])
+      .png()
+      .toFile(out(`${ANDROID_RES}/drawable-${orient}-${dpi}/splash.png`));
+  }
+}
+await sharp({ create: { width: 480, height: 480, channels: 3, background: "#000000" } })
+  .composite([{ input: await png(240).toBuffer(), gravity: "center" }])
+  .png()
+  .toFile(out(`${ANDROID_RES}/drawable/splash.png`));
+console.log("wrote Android launcher icons and splash");

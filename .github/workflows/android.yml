@@ -1,0 +1,77 @@
+# Builds the Nuke30 Android app (Capacitor wrapper around the static Next.js export) on GitHub's
+# Ubuntu runners and produces a signed .aab for Google Play.
+#
+# Secrets to add in GitHub → Settings → Secrets and variables → Actions (this repo):
+#   ANDROID_KEYSTORE_B64       the upload keystore (nuke30-upload.p12), base64-encoded
+#   ANDROID_KEYSTORE_PASSWORD  its password (store and key password are the same; alias "upload")
+# Without them the workflow still builds and checks the app, but the .aab is unsigned.
+#
+# Run from Actions → "Android" → Run workflow. The signed .aab is attached to the run as the
+# "nuke30-android-<run>" artifact; upload it in Play Console → Test and release.
+name: Android
+
+on:
+  push:
+    paths: ['android/**', 'src/**', 'public/**', 'package.json', 'capacitor.config.ts', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Web checks + Android release build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Unit tests, lint, typecheck
+        run: |
+          npm test
+          npm run lint
+          npm run typecheck
+      - name: Build web app and copy it into the Android project
+        run: |
+          npm run build
+          npx cap sync android
+      - name: Upload keystore
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PW" ]; then
+            printf '%s' "$KS_B64" | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/upload.p12"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.p12" >> "$GITHUB_ENV"
+            echo "ANDROID_KEYSTORE_PASSWORD=$(printf '%s' "$KS_PW" | tr -d ' \r\n\t')" >> "$GITHUB_ENV"
+            echo "Signing with the upload key."
+          else
+            echo "::warning::ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD not set: building an unsigned .aab"
+          fi
+      - name: Build release bundle (.aab)
+        working-directory: android
+        run: |
+          VERSION=$(node -p "require('../package.json').version")
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease -PversionCode=${{ github.run_number }} -PversionName="$VERSION"
+          AAB=app/build/outputs/bundle/release/app-release.aab
+          ls -la "$AAB"
+          echo "Version $VERSION (${{ github.run_number }})"
+          if [ -n "$ANDROID_KEYSTORE_PATH" ]; then
+            jarsigner -verify "$AAB" | tail -1
+            mv "$AAB" "app/build/outputs/bundle/release/nuke30-$VERSION-${{ github.run_number }}.aab"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuke30-android-${{ github.run_number }}
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error

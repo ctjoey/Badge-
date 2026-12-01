@@ -7,12 +7,18 @@ import { isNativeApp } from "./notifications";
  * App Store link). Leave empty to share without a link.
  */
 export const APP_LINK = "https://apps.apple.com/us/app/nuke30-badge-reminder/id6834612799";
+/** Google Play link. Leave empty until the Play Store listing is public. */
+export const PLAY_LINK = "";
 
 export function appInviteText(): string {
   return [
     "Check out Nuke30, a free app for nuclear outage workers.",
     "It counts down your 30-day badge (UA) window for each plant, sends reminders before it closes, and shows upcoming refueling outages for the next 5 years.",
-    APP_LINK ? `Get it here: ${APP_LINK}` : "",
+    APP_LINK && PLAY_LINK
+      ? `iPhone: ${APP_LINK}\nAndroid: ${PLAY_LINK}`
+      : APP_LINK
+        ? `Get it here: ${APP_LINK}`
+        : "",
   ]
     .filter(Boolean)
     .join("\n\n");

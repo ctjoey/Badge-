@@ -5,6 +5,7 @@ import { toISODate } from "./dateLogic";
 import type { PlannedReminder } from "./reminders";
 
 export const isNativeApp = (): boolean => Capacitor.isNativePlatform();
+export const isAndroidApp = (): boolean => Capacitor.getPlatform() === "android";
 
 export type AlertPermission = "granted" | "denied" | "prompt" | "unavailable";
 

@@ -91,8 +91,8 @@ export function App() {
   }, [data, hydrated, today, resumeTick]);
 
   return (
-    <div className="min-h-dvh pb-[env(safe-area-inset-bottom)]">
-      <header className="sticky top-0 z-20 bg-black/95 pt-[env(safe-area-inset-top)] text-white backdrop-blur">
+    <div className="min-h-dvh pb-[max(env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px))]">
+      <header className="sticky top-0 z-20 bg-black/95 pt-[max(env(safe-area-inset-top),var(--safe-area-inset-top,0px))] text-white backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -168,7 +168,7 @@ export function App() {
         <div
           role="status"
           onClick={() => setToast(null)}
-          className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+16px)] z-40 mx-auto max-w-md rounded-xl border-2 border-yellow-300 bg-black/90 px-4 py-3 text-center text-sm font-semibold text-white shadow-2xl"
+          className="fixed inset-x-4 bottom-[calc(max(env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px))+16px)] z-40 mx-auto max-w-md rounded-xl border-2 border-yellow-300 bg-black/90 px-4 py-3 text-center text-sm font-semibold text-white shadow-2xl"
         >
           {toast}
         </div>

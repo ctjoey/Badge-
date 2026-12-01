@@ -14,6 +14,7 @@
     "screenshots": "next build && node marketing/store-art/make-screenshots.cjs"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.3",
     "@capacitor/core": "^8.6.2",
     "@capacitor/ios": "^8.6.2",
     "@capacitor/local-notifications": "^8.3.1",

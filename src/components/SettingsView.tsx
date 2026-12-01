@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import type { AppActions } from "@/hooks/useAppData";
 import { PLANTS, PLANTS_BY_ID } from "@/data";
 import { formatDisplayDate, toISODate } from "@/utils/dateLogic";
-import { isNativeApp, sendTestAlert, type AlertPermission } from "@/utils/notifications";
+import { isAndroidApp, isNativeApp, sendTestAlert, type AlertPermission } from "@/utils/notifications";
 import type { PlannedReminder } from "@/utils/reminders";
 import { HELP_MAILTO, OUTAGE_UPDATE_MAILTO, SUPPORT_EMAIL } from "@/utils/contact";
 import { appInviteText, shareText } from "@/utils/share";
@@ -138,7 +138,7 @@ export function SettingsView({
 
         <div className="mt-3 rounded-xl border border-zinc-200 bg-white p-3 text-sm dark:border-zinc-800 dark:bg-zinc-900">
           <p className="flex items-center gap-2 font-bold">
-            <BellRing className="h-4 w-4 text-magenta-500" /> iPhone alerts
+            <BellRing className="h-4 w-4 text-magenta-500" /> {isAndroidApp() ? "Phone alerts" : "iPhone alerts"}
           </p>
           {!native ? (
             <p className="mt-1 text-zinc-600 dark:text-zinc-400">
@@ -196,9 +196,19 @@ export function SettingsView({
 
         {native && alerts.permission === "denied" && (
           <p className="mt-2 rounded-lg bg-amber-100 px-3 py-2 text-xs font-medium text-amber-900 dark:bg-amber-500/15 dark:text-amber-200">
-            Notifications are turned off for Nuke30. To get alerts: open the iPhone <strong>Settings</strong> app →{" "}
-            <strong>Notifications</strong> → <strong>Nuke30</strong> → turn on <strong>Allow Notifications</strong>.
-            Then come back to Nuke30.
+            {isAndroidApp() ? (
+              <>
+                Notifications are turned off for Nuke30. To get alerts: open your phone&apos;s <strong>Settings</strong> →{" "}
+                <strong>Apps</strong> → <strong>Nuke30</strong> → <strong>Notifications</strong> → turn them on. Then come
+                back to Nuke30.
+              </>
+            ) : (
+              <>
+                Notifications are turned off for Nuke30. To get alerts: open the iPhone <strong>Settings</strong> app →{" "}
+                <strong>Notifications</strong> → <strong>Nuke30</strong> → turn on <strong>Allow Notifications</strong>.
+                Then come back to Nuke30.
+              </>
+            )}
           </p>
         )}
       </div>
@@ -213,7 +223,9 @@ export function SettingsView({
           </Button>
         </div>
         <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-          Opens your iPhone&apos;s share options (Messages, Mail, AirDrop and more). Nothing from your app is shared —
+          {isAndroidApp()
+            ? "Opens your phone\u2019s share options (Messages, Gmail and more)."
+            : "Opens your iPhone\u2019s share options (Messages, Mail, AirDrop and more)."} Nothing from your app is shared —
           just a short description of Nuke30.
         </p>
         {shareMsg && <p className="mt-2 text-xs font-medium text-zinc-700 dark:text-zinc-300">{shareMsg}</p>}

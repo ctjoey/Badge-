@@ -67,7 +67,9 @@ jobs:
           ls -la "$AAB"
           echo "Version $VERSION (${{ github.run_number }})"
           if [ -n "$ANDROID_KEYSTORE_PATH" ]; then
-            jarsigner -verify "$AAB" | tail -1
+            jarsigner -verify -certs "$AAB" > verify.txt 2>&1 || true
+            grep -q "jar verified" verify.txt || { cat verify.txt; echo "::error::bundle is not signed"; exit 1; }
+            echo "Signed: $(grep -m1 -o 'CN=[^,]*' verify.txt)"
             mv "$AAB" "app/build/outputs/bundle/release/nuke30-$VERSION-${{ github.run_number }}.aab"
           fi
       - uses: actions/upload-artifact@v4
